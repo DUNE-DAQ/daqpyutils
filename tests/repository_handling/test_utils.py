@@ -2,6 +2,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
+import requests
 
 from daqpyutils.repository_handling.utils import (
     construct_application_file,
@@ -34,6 +35,28 @@ def test_validate_package() -> None:
     """Test the validate_package function with valid package names."""
     assert validate_package("daqpyutils") is True
     assert validate_package("numpy") is True
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        requests.exceptions.ConnectionError("PyPI unreachable"),
+        requests.exceptions.Timeout("PyPI timed out"),
+    ],
+)
+def test_validate_package_exits_when_pypi_unreachable(
+    monkeypatch: pytest.MonkeyPatch, error: requests.RequestException
+) -> None:
+    """Test that validate_package exits if PyPI cannot be reached."""
+
+    def _raise(*_args: object, **_kwargs: object) -> None:
+        raise error
+
+    monkeypatch.setattr(
+        "daqpyutils.repository_handling.utils.requests.get", _raise
+    )
+    with pytest.raises(SystemExit):
+        validate_package("package-that-is-not-installed-locally")
 
 
 def test_item_is_formatted_with_version() -> None:
@@ -110,6 +133,7 @@ def test_strip_version_from_package_name() -> None:
     ) == "daqpyutils=1.0.0-beta+build..123"
 
 
+@pytest.mark.network
 def test_ingest_item_list() -> None:
     """Test the ingest_item_list function with a list of items."""
     # Test parsing requirements
@@ -138,6 +162,7 @@ def test_ingest_item_list() -> None:
         ingest_item_list("applications", ["Not_Kebab_Case"])
 
 
+@pytest.mark.network
 def test_unpack_items() -> None:
     """Test the unpack_items function with a list of items."""
     # Test ingesting a list of requirements

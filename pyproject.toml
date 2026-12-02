@@ -50,6 +50,9 @@ daqpyutils = ["templates/*", "templates/**/*"]
 addopts = "-v --mypy --cov=daqpyutils --cov-report=html --doctest-modules --ignore=docs/ --ignore=src/daqpyutils/apps/"
 norecursedirs = [".git", ".github", "venv"]
 testpaths = ["tests"]
+markers = [
+  "network: needs to reach PyPI; skipped unless pytest is run with --run-network",
+]
 
 [tool.coverage.run]
 omit = ["tests/*"]
