@@ -187,7 +187,7 @@ def main( # noqa: PLR0917, PLR0913
         not package_description or package_description.strip() == ""
     )
     if package_description is None:
-        package_description = "Description left as an exercise for the developer."
+        package_description = "# No Official User Documentation Has Been Written Yet."
 
     make_subdirs(package_path, applications)
     log.debug("Subdirectories created in %s", package_path)
