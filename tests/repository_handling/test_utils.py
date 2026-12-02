@@ -129,9 +129,13 @@ def test_ingest_item_list() -> None:
     assert ingested_applications[0] == "create-python-dunedaq-package"
     assert ingested_applications[1] == "another-application"
 
-    # Test parsing non-existent applications
+    # Test that an invalid item type is rejected
     with pytest.raises(SystemExit):
-        ingest_item_list("applications", ["non-existent-application"])
+        ingest_item_list("application", ["some-application"])
+
+    # Test that an application name not in kebab-case is rejected
+    with pytest.raises(SystemExit):
+        ingest_item_list("applications", ["Not_Kebab_Case"])
 
 
 def test_unpack_items() -> None:
